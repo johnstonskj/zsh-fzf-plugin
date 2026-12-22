@@ -72,6 +72,8 @@ fzf_plugin_init() {
         esac
     }
     @zplugins_remember_fn fzf _fzf_comprun
+
+    @zplugins_register_deferred_eval fzf '$(fzf --zsh)'
 }
 
 # @internal
