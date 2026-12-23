@@ -13,10 +13,11 @@
 # * `FZF_ALT_C_COMMAND`;
 #
 
-############################################################################
-# @section Lifecycle
-# @description Plugin lifecycle functions.
-#
+typeset -g FZF_DEFAULT_COMMAND
+typeset -g FZF_CTRL_T_COMMAND
+typeset -g FZF_ALT_C_COMMAND
+typeset -g FZF_CTRL_T_OPTS
+typeset -g FZF_ALT_C_OPTS
 
 #
 # This function does the initialization of variables in the global variable
@@ -26,14 +27,14 @@ fzf_plugin_init() {
     builtin emulate -L zsh
 
     # Use fd (https://github.com/sharkdp/fd).
-    @zplugins_envvar_save fzf FZF_DEFAULT_COMMAND
-    typeset -g FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
+    zplugins_envvar_save fzf FZF_DEFAULT_COMMAND
+    FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
 
-    @zplugins_envvar_save fzf FZF_CTRL_T_COMMAND
-    typeset -g FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    zplugins_envvar_save fzf FZF_CTRL_T_COMMAND
+    FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 
-    @zplugins_envvar_save fzf FZF_ALT_C_COMMAND
-    typeset -g FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git"
+    zplugins_envvar_save fzf FZF_ALT_C_COMMAND
+    FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git"
 
     # Use fd for listing path candidates.
     # - The first argument to the function ($1) is the base path to start traversal
@@ -41,21 +42,21 @@ fzf_plugin_init() {
     _fzf_compgen_path() {
         fd --hidden --exclude .git . "$1"
     }
-    @zplugins_remember_fn fzf _fzf_compgen_path
+    zplugins_remember_fn fzf _fzf_compgen_path
 
     # Use fd to generate the list for directory completion
     _fzf_compgen_dir() {
         fd --type=d --hidden --exclude .git . "$1"
     }
-    @zplugins_remember_fn fzf _fzf_compgen_dir
+    zplugins_remember_fn fzf _fzf_compgen_dir
 
     local show_file_or_dir_preview="if [ -d {} ]; then eza --tree --color=always {} | head -200; else bat -n --color=always --line-range :500 {}; fi"
 
-    @zplugins_envvar_save fzf FZF_CTRL_T_OPTS
-    typeset -g FZF_CTRL_T_OPTS="--preview '${show_file_or_dir_preview}'"
+    zplugins_envvar_save fzf FZF_CTRL_T_OPTS
+    FZF_CTRL_T_OPTS="--preview '${show_file_or_dir_preview}'"
 
-    @zplugins_envvar_save fzf FZF_ALT_C_OPTS
-    typeset -g FZF_ALT_C_OPTS="--preview 'eza --tree --color=always {} | head -200'"
+    zplugins_envvar_save fzf FZF_ALT_C_OPTS
+    FZF_ALT_C_OPTS="--preview 'eza --tree --color=always {} | head -200'"
 
     # Advanced customization of fzf options via _fzf_comprun function
     # - The first argument to the function is the name of the command.
@@ -71,20 +72,20 @@ fzf_plugin_init() {
             *)            fzf --preview "${show_file_or_dir_preview}" "$@" ;;
         esac
     }
-    @zplugins_remember_fn fzf _fzf_comprun
+    zplugins_remember_fn fzf _fzf_comprun
 
-    @zplugins_register_deferred_eval fzf '$(fzf --zsh)'
+    zplugins_register_deferred_eval fzf '$(fzf --zsh)'
 }
 
 # @internal
 fzf_plugin_unload() {
     builtin emulate -L zsh
 
-    @zplugins_envvar_restore fzf FZF_DEFAULT_COMMAND
-    @zplugins_envvar_restore fzf FZF_CTRL_T_COMMAND
-    @zplugins_envvar_restore fzf FZF_ALT_C_COMMAND
-    @zplugins_envvar_restore fzf FZF_CTRL_T_OPTS
-    @zplugins_envvar_restore fzf FZF_ALT_C_OPTS
+    zplugins_envvar_restore fzf FZF_DEFAULT_COMMAND
+    zplugins_envvar_restore fzf FZF_CTRL_T_COMMAND
+    zplugins_envvar_restore fzf FZF_ALT_C_COMMAND
+    zplugins_envvar_restore fzf FZF_CTRL_T_OPTS
+    zplugins_envvar_restore fzf FZF_ALT_C_OPTS
 }
 
 # Do this during load time.
