@@ -6,11 +6,13 @@
 # @version: 0.1.1
 # @license: MIT AND Apache-2.0
 #
-# ### Public variables
+# ### Variables
 #
 # * `FZF_DEFAULT_COMMAND`;
 # * `FZF_CTRL_T_COMMAND`; 
 # * `FZF_ALT_C_COMMAND`;
+# * `FZF_CTRL_T_OPTS` ;
+# * `FZF_ALT_C_OPTS` ; 
 #
 
 typeset -g FZF_DEFAULT_COMMAND
@@ -74,7 +76,7 @@ fzf_plugin_init() {
     }
     zplugins_remember_fn fzf _fzf_comprun
 
-    zplugins_register_deferred_eval fzf '$(fzf --zsh)'
+    zplugins_register_deferred_self fzf --zsh
 }
 
 # @internal
@@ -88,7 +90,9 @@ fzf_plugin_unload() {
     zplugins_envvar_restore fzf FZF_ALT_C_OPTS
 }
 
-# Do this during load time.
+############################################################################
+# Have this run when the plugin is sourced.
+############################################################################
 
 if [[ ! -f "$(xdg_config_for fzf)/fzf-git.sh/fzf-git.sh" ]]; then
     git submodule init
